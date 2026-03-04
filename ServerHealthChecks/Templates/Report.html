@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{PageTitle}}</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 13px; color: #333; background: #f5f5f5; padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* Header */
+        .report-header { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 20px; margin-bottom: 20px; }
+        .report-header h1 { font-size: 24px; color: #333; margin-bottom: 10px; }
+        .report-header .meta { display: flex; flex-wrap: wrap; gap: 20px; font-size: 12px; color: #666; }
+        .report-header .meta span { white-space: nowrap; }
+
+        /* Summary bar */
+        .summary-bar { display: flex; gap: 15px; margin-bottom: 20px; flex-wrap: wrap; }
+        .summary-card { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 15px 20px; flex: 1; min-width: 120px; text-align: center; }
+        .summary-card .count { font-size: 28px; font-weight: bold; }
+        .summary-card .label { font-size: 11px; color: #888; text-transform: uppercase; }
+        .count-normal { color: #5cb85c; }
+        .count-warning { color: #f0ad4e; }
+        .count-critical { color: #d9534f; }
+        .count-total { color: #337ab7; }
+
+        /* Controls */
+        .controls { background: #fff; border: 1px solid #ddd; border-radius: 4px; padding: 10px 15px; margin-bottom: 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+        .controls label { cursor: pointer; font-size: 12px; display: flex; align-items: center; gap: 4px; }
+        .controls button { padding: 4px 12px; font-size: 12px; border: 1px solid #ccc; border-radius: 3px; background: #fff; cursor: pointer; }
+        .controls button:hover { background: #e8e8e8; }
+
+        /* Health badges */
+        .badge { display: inline-block; padding: 2px 8px; font-size: 11px; font-weight: bold; border-radius: 3px; color: #fff; margin-left: 4px; }
+        .badge-Normal { background: #5cb85c; }
+        .badge-Warning { background: #f0ad4e; }
+        .badge-Critical { background: #d9534f; }
+        .badge-NoCheck { background: #999; }
+        .badge-Error { background: #777; }
+
+        /* Server panels */
+        .server-panel { background: #fff; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 8px; overflow: hidden; }
+        .server-header { padding: 10px 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; border-left: 4px solid #ccc; }
+        .server-header.health-Normal { border-left-color: #5cb85c; }
+        .server-header.health-Warning { border-left-color: #f0ad4e; }
+        .server-header.health-Critical { border-left-color: #d9534f; }
+        .server-header.health-Error { border-left-color: #777; }
+        .server-header .server-name { font-weight: bold; font-size: 14px; }
+        .server-header .server-number { color: #999; margin-right: 8px; font-size: 12px; }
+        .server-header .badges { display: flex; gap: 3px; flex-wrap: wrap; }
+        .server-body { display: none; padding: 15px; border-top: 1px solid #eee; }
+        .server-body.expanded { display: block; }
+
+        /* Check sections */
+        .check-section { margin-bottom: 15px; }
+        .check-section h4 { font-size: 13px; color: #555; margin-bottom: 8px; padding-bottom: 4px; border-bottom: 1px solid #eee; }
+        table { width: 100%; border-collapse: collapse; font-size: 12px; margin-bottom: 10px; }
+        th { background: #f8f8f8; text-align: left; padding: 6px 10px; border: 1px solid #ddd; font-weight: 600; }
+        td { padding: 6px 10px; border: 1px solid #ddd; }
+        tr.row-Critical td { background: #fce4e4; }
+        tr.row-Warning td { background: #fff8e1; }
+
+        /* Disk progress bars */
+        .disk-bar { height: 18px; background: #e8e8e8; border-radius: 3px; overflow: hidden; position: relative; }
+        .disk-bar-fill { height: 100%; border-radius: 3px; transition: width 0.3s; }
+        .disk-bar-fill.bar-Normal { background: #5cb85c; }
+        .disk-bar-fill.bar-Warning { background: #f0ad4e; }
+        .disk-bar-fill.bar-Critical { background: #d9534f; }
+        .disk-bar-text { position: absolute; right: 6px; top: 1px; font-size: 11px; color: #333; font-weight: bold; }
+
+        /* Plugin tabs */
+        .plugin-tabs { margin-top: 20px; }
+        .tab-buttons { display: flex; gap: 2px; border-bottom: 2px solid #ddd; margin-bottom: 0; }
+        .tab-btn { padding: 8px 16px; border: 1px solid #ddd; border-bottom: none; border-radius: 4px 4px 0 0; background: #f0f0f0; cursor: pointer; font-size: 12px; }
+        .tab-btn.active { background: #fff; border-bottom: 2px solid #fff; margin-bottom: -2px; font-weight: bold; }
+        .tab-content { background: #fff; border: 1px solid #ddd; border-top: none; padding: 15px; display: none; }
+        .tab-content.active { display: block; }
+
+        /* Footer */
+        .report-footer { text-align: center; padding: 15px; font-size: 11px; color: #999; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Report Header -->
+    <div class="report-header">
+        <h1>{{ClientName}} Daily Checks Report</h1>
+        <div class="meta">
+            <span><strong>Date:</strong> {{Date}}</span>
+            <span><strong>Host:</strong> {{HostServer}}</span>
+            <span><strong>User:</strong> {{UserAccount}}</span>
+            <span><strong>Started:</strong> {{StartTime}}</span>
+            <span><strong>Duration:</strong> {{Duration}}</span>
+            <span><strong>Servers:</strong> {{TotalServers}}</span>
+        </div>
+    </div>
+
+    <!-- Summary Bar -->
+    <div class="summary-bar">
+        <div class="summary-card"><div class="count count-total">{{TotalServers}}</div><div class="label">Total</div></div>
+        <div class="summary-card"><div class="count count-normal">{{NormalCount}}</div><div class="label">Normal</div></div>
+        <div class="summary-card"><div class="count count-warning">{{WarningCount}}</div><div class="label">Warning</div></div>
+        <div class="summary-card"><div class="count count-critical">{{CriticalCount}}</div><div class="label">Critical</div></div>
+    </div>
+
+    <!-- Controls -->
+    <div class="controls">
+        <button onclick="expandAll()">Expand All</button>
+        <button onclick="collapseAll()">Collapse All</button>
+        <label><input type="checkbox" checked onchange="filterServers()" class="filter-cb" value="Normal"> Normal</label>
+        <label><input type="checkbox" checked onchange="filterServers()" class="filter-cb" value="Warning"> Warning</label>
+        <label><input type="checkbox" checked onchange="filterServers()" class="filter-cb" value="Critical"> Critical</label>
+    </div>
+
+    <!-- Server Results -->
+    <div id="server-results">
+        {{ServerPanels}}
+    </div>
+
+    <!-- Plugin Tabs -->
+    {{PluginTabs}}
+
+    <!-- Footer -->
+    <div class="report-footer">
+        ServerHealthChecks v4.0 &mdash; Generated {{GeneratedTimestamp}}
+    </div>
+
+</div>
+
+<script>
+function togglePanel(id) {
+    var body = document.getElementById('body-' + id);
+    body.classList.toggle('expanded');
+}
+function expandAll() {
+    document.querySelectorAll('.server-body').forEach(function(el) { el.classList.add('expanded'); });
+}
+function collapseAll() {
+    document.querySelectorAll('.server-body').forEach(function(el) { el.classList.remove('expanded'); });
+}
+function filterServers() {
+    var checked = [];
+    document.querySelectorAll('.filter-cb:checked').forEach(function(cb) { checked.push(cb.value); });
+    document.querySelectorAll('.server-panel').forEach(function(panel) {
+        var health = panel.getAttribute('data-health');
+        panel.style.display = checked.indexOf(health) >= 0 ? '' : 'none';
+    });
+}
+function switchTab(name) {
+    document.querySelectorAll('.tab-btn').forEach(function(btn) { btn.classList.remove('active'); });
+    document.querySelectorAll('.tab-content').forEach(function(tc) { tc.classList.remove('active'); });
+    document.querySelector('.tab-btn[data-tab="' + name + '"]').classList.add('active');
+    document.getElementById('tab-' + name).classList.add('active');
+}
+</script>
+</body>
+</html>

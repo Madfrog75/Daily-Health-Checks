@@ -1,0 +1,25 @@
+# v3.2 legacy files (kept locally, not in v4 repo)
+Get-DailyChecksData.ps1
+Get-DailyChecksHtmlReport.ps1
+GUI-DailyChecksConfig.ps1
+GUI-CreatePassword.ps1
+GUI-CopySettings.ps1
+DailyChecksConfig.xml
+*.docx
+
+# Legacy plugin directories at root level
+/Plugins/
+
+# Runtime output
+Output/
+Archive/
+Logs/
+Store/
+
+# IDE / tool metadata
+.claude/
+.vscode/
+*.swp
+*.bak
+Thumbs.db
+Desktop.ini
